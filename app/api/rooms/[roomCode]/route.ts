@@ -6,7 +6,9 @@ export async function GET(
   { params }: { params: Promise<{ roomCode: string }> }
 ) {
   const { roomCode } = await params;
-  const peers = roomStore.getPeers(roomCode);
+  console.log("[Room API] GET /api/rooms/" + roomCode);
+  const peers = await roomStore.getPeers(roomCode);
+  console.log("[Room API] GET result:", JSON.stringify(peers));
 
   return NextResponse.json({ peers });
 }
@@ -17,6 +19,7 @@ export async function POST(
 ) {
   const { roomCode } = await params;
   const { peerId, name } = await request.json();
+  console.log("[Room API] POST /api/rooms/" + roomCode, "peerId:", peerId, "name:", name);
 
   if (!peerId || !name) {
     return NextResponse.json(
@@ -25,7 +28,8 @@ export async function POST(
     );
   }
 
-  const peers = roomStore.joinRoom(roomCode, peerId, name);
+  const peers = await roomStore.joinRoom(roomCode, peerId, name);
+  console.log("[Room API] POST result:", JSON.stringify(peers));
 
   return NextResponse.json({ peers });
 }
@@ -44,7 +48,7 @@ export async function DELETE(
     );
   }
 
-  roomStore.leaveRoom(roomCode, peerId);
+  await roomStore.leaveRoom(roomCode, peerId);
 
   return NextResponse.json({ success: true });
 }
@@ -63,7 +67,7 @@ export async function PATCH(
     );
   }
 
-  roomStore.heartbeat(roomCode, peerId);
+  await roomStore.heartbeat(roomCode, peerId);
 
   return NextResponse.json({ success: true });
 }
